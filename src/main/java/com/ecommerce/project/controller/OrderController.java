@@ -1,7 +1,10 @@
 package com.ecommerce.project.controller;
 
 import com.ecommerce.project.config.AppConstants;
+import com.ecommerce.project.exceptions.APIException;
+import com.ecommerce.project.model.Cart;
 import com.ecommerce.project.payload.*;
+import com.ecommerce.project.repositories.CartRepository;
 import com.ecommerce.project.security.services.UserDetailsImpl;
 import com.ecommerce.project.service.OrderService;
 import com.ecommerce.project.service.StripeService;
@@ -25,6 +28,9 @@ public class OrderController {
     private AuthUtil authUtil;
 
     @Autowired
+    private CartRepository cartRepository;
+
+    @Autowired
     private StripeService stripeService;
 
     @PostMapping("/order/users/payments/{paymentMethod}")
@@ -45,7 +51,16 @@ public class OrderController {
 
     @PostMapping("/order/stripe-client-secret")
     public ResponseEntity<String> createStripeClientSecret(@RequestBody StripePaymentDto stripePaymentDto) throws StripeException {
-        System.out.println("StripePaymentDTO Received " + stripePaymentDto);
+        String emailId = authUtil.loggedInEmail();
+        Cart cart = cartRepository.findCartByEmail(emailId);
+        if (cart == null || cart.getCartItems().isEmpty()) {
+            throw new APIException("Cart is empty");
+        }
+
+        long amountInSmallestUnit = Math.round(cart.getTotalPrice() * 100);
+        stripePaymentDto.setAmount(amountInSmallestUnit);
+        stripePaymentDto.setEmail(emailId);
+
         PaymentIntent paymentIntent = stripeService.paymentIntent(stripePaymentDto);
         return new ResponseEntity<>(paymentIntent.getClientSecret(), HttpStatus.CREATED);
     }

@@ -5,6 +5,7 @@ import com.ecommerce.project.payload.ProductResponse;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.file.AccessDeniedException;
 
 public interface ProductService {
     ProductDTO addProduct(Long categoryId, ProductDTO product);
@@ -15,9 +16,9 @@ public interface ProductService {
 
     ProductResponse searchProductByKeyword(String keyword, Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
 
-    ProductDTO updateProduct(Long productId, ProductDTO product);
+    ProductDTO updateProduct(Long productId, ProductDTO product) throws AccessDeniedException;
 
-    ProductDTO deleteProduct(Long productId);
+    ProductDTO deleteProduct(Long productId) throws AccessDeniedException;
 
     ProductDTO updateProductImage(Long productId, MultipartFile image) throws IOException;
 
