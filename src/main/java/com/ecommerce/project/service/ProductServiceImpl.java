@@ -76,16 +76,23 @@ public class ProductServiceImpl implements ProductService {
             product.setImage("default.png");
             product.setCategory(category);
             product.setUser(authUtil.loggedInUser());
-            double specialPrice = product.getPrice() -
-                    ((product.getDiscount() * 0.01) * product.getPrice());
+
+            double price = product.getPrice();
+            double discount = product.getDiscount();
+            double specialPrice = (product.getSpecialPrice() > 0)
+                    ? product.getSpecialPrice()
+                    : price - ((discount * 0.01) * price);
+
+            product.setPrice(price);
+            product.setDiscount(discount);
             product.setSpecialPrice(specialPrice);
+
             Product savedProduct = productRepository.save(product);
             return modelMapper.map(savedProduct, ProductDTO.class);
         } else {
             throw new APIException("Product already exist!!");
         }
     }
-
     @Override
     public ProductResponse getAllProducts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder, String keyword, String category) {
         Sort sortByAndOrder = sortOrder.equalsIgnoreCase("asc")

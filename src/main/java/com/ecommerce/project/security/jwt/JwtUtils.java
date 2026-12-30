@@ -68,8 +68,8 @@ public class JwtUtils {
                 .path("/api")
                 .maxAge(0)
                 .httpOnly(true)
-                .secure(jwtCookieSecure)
-                .sameSite("Lax")
+                .secure(true)
+                .sameSite("None")
                 .build();
     }
 
